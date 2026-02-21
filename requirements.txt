@@ -1,0 +1,13 @@
+# POS Agent 의존성
+pyyaml>=6.0
+requests>=2.31.0
+schedule>=1.2.0
+
+# Access DB 지원 (Windows 환경에서만 필요)
+# pyodbc>=5.0
+
+# 테스트
+pytest>=7.4.0
+
+# 패키징 (Windows .exe 빌드 시)
+# pyinstaller>=6.0

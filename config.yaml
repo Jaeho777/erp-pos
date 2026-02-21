@@ -1,0 +1,58 @@
+# POS Agent 설정
+# 포스 단말기 로컬 데이터 → ERP 웹 서버 전송 에이전트
+
+# ─── 매장 정보 (install.bat 실행 시 자동 설정) ───
+store:
+  store_id: ""                          # 서버에서 발급 (자동)
+  api_key: ""                           # 서버에서 발급 (자동)
+  store_name: ""                        # 매장명 (자동)
+
+# ─── ERP API 서버 ───
+api:
+  base_url: "http://localhost:8000"    # ERP 백엔드 URL (배포 후 변경)
+  endpoint: "/api/agent/daily-sales"
+  timeout: 30                           # 요청 타임아웃 (초)
+  max_retries: 3                        # 실패 시 재시도 횟수
+  retry_delay: 5                        # 재시도 간격 (초)
+
+# ─── POS 데이터 소스 ───
+reader:
+  type: "csv"                           # "csv" 또는 "access"
+  
+  csv:
+    directory: "./data"                 # CSV 파일 디렉토리
+    file_pattern: "sales_{date}.csv"    # 파일명 패턴 ({date} → YYYYMMDD)
+    encoding: "utf-8"                   # 파일 인코딩 (euc-kr, cp949 등)
+    delimiter: ","
+    columns:
+      menu: "메뉴명"                    # 메뉴명 컬럼
+      quantity: "수량"                  # 수량 컬럼
+      date: "날짜"                      # 날짜 컬럼 (선택)
+      amount: "금액"                    # 금액 컬럼 (선택)
+  
+  access:
+    db_path: "C:\\POS\\data\\sales.accdb"   # Access DB 파일 경로
+    query: "SELECT 메뉴명, 수량 FROM 일일매출 WHERE 날짜 = ?"
+    columns:
+      menu: "메뉴명"
+      quantity: "수량"
+
+# ─── 메뉴명 매핑 ───
+# POS 프로그램의 메뉴명 → ERP 시스템의 메뉴명
+menu_mapping:
+  # "POS 메뉴명": "ERP 메뉴명"
+  # 예시 (POS 설치 후 실제 값으로 교체):
+  # "아메리카노(H)": "아메리카노"
+  # "카페라떼(I)": "카페라떼"
+
+# ─── 스케줄 ───
+schedule:
+  time: "22:00"                         # 매일 실행 시간 (24시간 형식)
+  run_on_start: false                   # 시작 시 즉시 1회 실행 여부
+  random_delay_minutes: 60              # 동시 접속 분산 (0~N분 랜덤 지연)
+
+# ─── 로깅 ───
+logging:
+  level: "INFO"                         # DEBUG, INFO, WARNING, ERROR
+  directory: "./logs"                   # 로그 파일 디렉토리
+  max_days: 30                          # 로그 보관 일수
